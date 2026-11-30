@@ -4,12 +4,14 @@ package br.com.api.techchristian.arquivo_api.service;
 import br.com.api.techchristian.arquivo_api.database.model.ArquivoEntity;
 import br.com.api.techchristian.arquivo_api.database.repository.IArquivoRepository;
 import br.com.api.techchristian.arquivo_api.dto.ArquivoDetalhesResponse;
+import br.com.api.techchristian.arquivo_api.dto.ArquivoMessage;
 import br.com.api.techchristian.arquivo_api.dto.ArquivoUploadRequest;
 import br.com.api.techchristian.arquivo_api.dto.ArquivoUploadResponse;
 import br.com.api.techchristian.arquivo_api.exception.ArmazenamentoException;
 import br.com.api.techchristian.arquivo_api.exception.ArquivoInvalidoException;
 import br.com.api.techchristian.arquivo_api.exception.ArquivoNaoEncontradoException;
 import br.com.api.techchristian.arquivo_api.mapper.ArquivoMapper;
+import br.com.api.techchristian.arquivo_api.producer.ArquivoProducer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,6 +30,7 @@ import java.util.UUID;
 public class ArquivoService {
     private final IArquivoRepository arquivoRepository;
     private final ArquivoMapper arquivoMapper;
+    private final ArquivoProducer arquivoProducer;
 
     @Value("${app.uploads-dir}")
     private String uploadsDir;
@@ -45,6 +48,9 @@ public class ArquivoService {
         try {
             ArquivoEntity arquivoRequestEntity = ArquivoMapper.toEntity(request, destino.toString());
             arquivoRepository.save(arquivoRequestEntity);
+
+            // envia para fila de processamento.
+            arquivoProducer.arquivoProcessar(arquivoRequestEntity);
 
             return ArquivoMapper.toUploadResponse(arquivoRequestEntity);
         }catch (RuntimeException e){
