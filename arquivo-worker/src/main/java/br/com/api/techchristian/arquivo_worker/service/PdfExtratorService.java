@@ -1,7 +1,6 @@
 package br.com.api.techchristian.arquivo_worker.service;
 
 import br.com.api.techchristian.arquivo_worker.exception.PdfProcessamentoException;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
@@ -13,8 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 @Service
-@Slf4j
-public class ArquivoWorkerService {
+public class PdfExtratorService {
 
     public String extrairTexto(String caminho) {
 
