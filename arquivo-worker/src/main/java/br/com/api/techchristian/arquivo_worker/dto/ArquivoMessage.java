@@ -1,4 +1,9 @@
 package br.com.api.techchristian.arquivo_worker.dto;
 
-public record ArquivoMessage() {
-}
+import java.util.UUID;
+
+public record ArquivoMessage(
+        UUID arquivoId,
+        String caminho
+) {}
+
