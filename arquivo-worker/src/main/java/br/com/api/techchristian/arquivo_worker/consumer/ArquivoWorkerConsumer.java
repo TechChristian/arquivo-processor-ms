@@ -30,7 +30,12 @@ public class ArquivoWorkerConsumer {
         } catch (PdfProcessamentoException e){
             log.warn("Falha ao processar arquivoId={}: {}", mensagem.arquivoId(), e.getMessage());
             resultado  = new ArquivoResultadoMessage(mensagem.arquivoId(), false, null, e.getMessage());
-        }
+        } catch (Exception e) {
+        // Detalhe técnico só no log; o usuário recebe um texto genérico.
+        log.error("Erro inesperado ao processar arquivoId={}", mensagem.arquivoId(), e);
+        resultado = new ArquivoResultadoMessage(
+                mensagem.arquivoId(), false, null, "Erro inesperado ao processar o PDF.");
+    }
         producer.enviar(resultado);
     }
 }
