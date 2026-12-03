@@ -8,10 +8,11 @@ import br.com.api.techchristian.arquivo_worker.service.PdfExtratorService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Component;
 
-@Slf4j
 @Component
+@Slf4j
 @RequiredArgsConstructor
 public class ArquivoWorkerConsumer {
     private final PdfExtratorService extratorService;
