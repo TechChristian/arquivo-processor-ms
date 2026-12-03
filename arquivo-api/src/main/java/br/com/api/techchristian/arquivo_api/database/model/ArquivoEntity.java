@@ -40,7 +40,7 @@ public class ArquivoEntity {
     @Column(name = "mensagem_erro", columnDefinition = "text")
     private String mensagemErro;
 
-    @Column(name = "texto_extraido")
+    @Column(name = "texto_extraido", columnDefinition = "text")
     private String textoExtraido;
 
     @Column(name = "criado_em", nullable = false, updatable = false)
