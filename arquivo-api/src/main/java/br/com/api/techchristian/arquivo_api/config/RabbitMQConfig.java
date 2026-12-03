@@ -11,14 +11,22 @@ public class RabbitMQConfig {
     @Value(value = "${broker.queue.arquivo.arquivo-api}")
     private String queueArquivoApi;
 
-    @Bean
-    public JacksonJsonMessageConverter jacksonJsonMessageConverter() {
-        return new JacksonJsonMessageConverter();
-    }
+    @Value(value = "${broker.queue.arquivo.arquivo-worker}")
+    private String filaResultado;
 
     @Bean
     public Queue queueArquivoApi() {
         return new Queue(queueArquivoApi, true);
+    }
+
+    @Bean
+    public Queue filaResultado() {
+        return new Queue(filaResultado, true);
+    }
+
+    @Bean
+    public JacksonJsonMessageConverter jacksonJsonMessageConverter() {
+        return new JacksonJsonMessageConverter();
     }
 
 }
