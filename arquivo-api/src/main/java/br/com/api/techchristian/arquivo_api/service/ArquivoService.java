@@ -1,12 +1,10 @@
 package br.com.api.techchristian.arquivo_api.service;
 
 
+import br.com.api.techchristian.arquivo_api.database.enums.ArquivoStatus;
 import br.com.api.techchristian.arquivo_api.database.model.ArquivoEntity;
 import br.com.api.techchristian.arquivo_api.database.repository.IArquivoRepository;
-import br.com.api.techchristian.arquivo_api.dto.ArquivoDetalhesResponse;
-import br.com.api.techchristian.arquivo_api.dto.ArquivoMessage;
-import br.com.api.techchristian.arquivo_api.dto.ArquivoUploadRequest;
-import br.com.api.techchristian.arquivo_api.dto.ArquivoUploadResponse;
+import br.com.api.techchristian.arquivo_api.dto.*;
 import br.com.api.techchristian.arquivo_api.exception.ArmazenamentoException;
 import br.com.api.techchristian.arquivo_api.exception.ArquivoInvalidoException;
 import br.com.api.techchristian.arquivo_api.exception.ArquivoNaoEncontradoException;
@@ -22,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -105,6 +104,31 @@ public class ArquivoService {
                         () -> new ArquivoNaoEncontradoException("Arquivo não encontrado.")
                 );
 
+    }
+
+    @Transactional
+    public void atualizarStatus(ArquivoResultadoMessage resultado) {
+        Optional<ArquivoEntity> encontrado = arquivoRepository.findById(resultado.arquivoId());
+
+        if(encontrado.isEmpty()){
+            log.warn("Resultado recebido para arquivo inexistente: {}", resultado.arquivoId());
+            return;
+        }
+
+        ArquivoEntity arquivoEntity = encontrado.get();
+
+        if(arquivoEntity.getArquivoStatus() == ArquivoStatus.CONCLUIDO || arquivoEntity.getArquivoStatus() == ArquivoStatus.ERRO){
+            log.warn("Arquivo {} já finalizado.", arquivoEntity.getId());
+            return;
+        }
+
+        if(resultado.sucesso()){
+            arquivoEntity.setArquivoStatus(ArquivoStatus.CONCLUIDO);
+            arquivoEntity.setTextoExtraido(resultado.textoExtraido());
+        }else {
+            arquivoEntity.setArquivoStatus(ArquivoStatus.ERRO);
+            arquivoEntity.setMensagemErro(resultado.mensagemErro());
+        }
     }
 }
 
