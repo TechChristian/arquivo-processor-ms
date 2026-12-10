@@ -1,0 +1,33 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: arquivo-api
+
+  rabbitmq:
+    listener:
+      simple:
+        default-requeue-rejected: false
+    addresses: ${RABBITMQ_URL}
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ms-arquivo
+    username: YOUR_USERNAME_POSTGRES
+    password: YOUR_PASSWORD_POSTGRES
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+broker:
+  queue:
+    arquivo:
+      arquivo-api: arquivo.processar
+      arquivo-worker: arquivo.resultado
+
+app:
+  uploads-dir: /arquivo-processor/uploads

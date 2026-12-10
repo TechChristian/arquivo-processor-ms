@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: arquivo-worker
+  rabbitmq:
+    listener:
+      simple:
+        default-requeue-rejected: false
+    addresses: ${RABBITMQ_URL}
+broker:
+  queue:
+    arquivo:
+      arquivo-api: arquivo.processar
+      arquivo-worker: arquivo.resultado
