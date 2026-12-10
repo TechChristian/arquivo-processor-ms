@@ -278,9 +278,3 @@ O worker não tem servidor web nem banco de dados: ele só conversa com o Rabbit
 - [ ] Subir uma **instância EC2** para rodar o Docker Compose na AWS
 - [ ] Conectar a aplicação aos recursos da AWS (credenciais via perfil IAM, sem chaves no código)
 
-**Outras melhorias**
-
-- [ ] Retry com backoff e **Dead Letter Queue** para mensagens que falham
-- [ ] Testes unitários e de integração (Testcontainers)
-- [ ] Pipeline de CI com GitHub Actions
-- [ ] Documentação interativa da API com Swagger
