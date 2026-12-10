@@ -171,6 +171,11 @@ docker compose down -v
 
 # Reconstruir depois de alterar o código ou os arquivos de configuração
 docker compose up -d --build
+
+#Acessar a pasta de uploads dentro do container
+docker compose exec arquivo-api ls -lah /app/uploads  
+docker compose exec arquivo-worker ls -lah /app/uploads   
+
 ```
 
 > Se você mudar as credenciais do RabbitMQ ou do PostgreSQL depois de já ter subido o ambiente uma vez, rode `docker compose down -v` antes de subir novamente. Os usuários só são criados na primeira inicialização.
