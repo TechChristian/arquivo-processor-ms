@@ -1,6 +1,7 @@
 package br.com.api.techchristian.arquivo_worker.service;
 
 import br.com.api.techchristian.arquivo_worker.exception.PdfProcessamentoException;
+import lombok.RequiredArgsConstructor;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
@@ -12,24 +13,21 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 @Service
+@RequiredArgsConstructor
 public class PdfExtratorService {
 
-    public String extrairTexto(String caminho) {
+private final S3StorageService s3StorageService;
 
-        //transforma o texto do caminho em path.
-        Path arquivo = Path.of(caminho);
+    public String extrairTexto(String chave) {
 
-        if (!Files.exists(arquivo)) {
-            throw new PdfProcessamentoException("O arquivo não foi encontrado.");
-        }
+        byte [] conteudo = s3StorageService.baixar(chave);
 
-        try (PDDocument documento = Loader.loadPDF(arquivo.toFile())) {
+        try (PDDocument documento = Loader.loadPDF(conteudo)) {
             String texto = new PDFTextStripper().getText(documento);
 
             if (texto == null || texto.isBlank()) {
                 throw new PdfProcessamentoException("O PDF não contém texto.");
             }
-
             return texto.strip();
         } catch (InvalidPasswordException e) {
             throw new PdfProcessamentoException("O PDF está protegido por senha.", e);
