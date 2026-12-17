@@ -30,9 +30,7 @@ public class ArquivoService {
     private final IArquivoRepository arquivoRepository;
     private final ArquivoMapper arquivoMapper;
     private final ArquivoProducer arquivoProducer;
-
-    @Value("${app.uploads-dir}")
-    private String uploadsDir;
+    private final S3StorageService s3StorageService;
 
     public ArquivoUploadResponse upload(ArquivoUploadRequest request) {
 
@@ -42,10 +40,10 @@ public class ArquivoService {
         log.info("Arquivo upload recebido:nome={}, tamanho={} bytes",
                 file.getOriginalFilename(), file.getSize());
 
-        Path destino = armazenar(file);
+        String chave = s3StorageService.enviar(file);
 
         try {
-            ArquivoEntity arquivoRequestEntity = ArquivoMapper.toEntity(request, destino.toString());
+            ArquivoEntity arquivoRequestEntity = ArquivoMapper.toEntity(request, chave);
             arquivoRepository.save(arquivoRequestEntity);
 
             // envia para fila de processamento.
@@ -53,7 +51,7 @@ public class ArquivoService {
 
             return ArquivoMapper.toUploadResponse(arquivoRequestEntity);
         }catch (RuntimeException e){
-            apagar(destino);
+            s3StorageService.apagar(chave);
             throw e;
         }
 
@@ -66,27 +64,6 @@ public class ArquivoService {
         }
         if (!"application/pdf".equals(file.getContentType())) {
             throw new ArquivoInvalidoException("apenas arquivos PDF são permitidos.");
-        }
-    }
-
-    private Path armazenar(MultipartFile file) {
-        try {
-            Path pasta = Path.of(uploadsDir);
-            Files.createDirectories(pasta);
-
-            Path destino = pasta.resolve(UUID.randomUUID() + ".pdf");
-            file.transferTo(destino);
-            return destino;
-        }catch (IOException e){
-            throw new ArmazenamentoException("Falha ao salvar o arquivo");
-        }
-    }
-
-    private void apagar(Path caminho) {
-        try {
-            Files.deleteIfExists(caminho);
-        }catch (IOException e) {
-            log.warn("Falha ao deletar o arquivo {}",  caminho, e);
         }
     }
 
