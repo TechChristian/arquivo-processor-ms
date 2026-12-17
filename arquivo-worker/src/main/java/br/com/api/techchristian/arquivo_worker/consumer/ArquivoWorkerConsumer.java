@@ -26,7 +26,7 @@ public class ArquivoWorkerConsumer {
 
         try{
             // extrai o texto e monta o resultado de sucesso.
-            String texto = extratorService.extrairTexto(mensagem.caminho());
+            String texto = extratorService.extrairTexto(mensagem.chaveS3());
             resultado = new ArquivoResultadoMessage(mensagem.arquivoId(), true, texto, null);
         } catch (PdfProcessamentoException e){
             log.warn("Falha ao processar arquivoId={}: {}", mensagem.arquivoId(), e.getMessage());
