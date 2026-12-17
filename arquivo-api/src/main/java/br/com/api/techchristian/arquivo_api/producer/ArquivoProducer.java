@@ -19,7 +19,7 @@ public class ArquivoProducer {
 
     public void arquivoProcessar(ArquivoEntity arquivoEntity) {
         ArquivoMessage arquivoMessage =
-                new ArquivoMessage(arquivoEntity.getId(), arquivoEntity.getCaminho());
+                new ArquivoMessage(arquivoEntity.getId(), arquivoEntity.getChaveS3());
 
         rabbitTemplate.convertAndSend(queueArquivoProcessar, arquivoMessage);
 

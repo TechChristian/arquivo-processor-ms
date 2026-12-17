@@ -25,7 +25,7 @@ public class ArquivoEntity {
     private String nomeOriginal;
 
     @Column(nullable = false)
-    private String caminho;
+    private String chaveS3;
 
     @Column(name = "content_type", nullable = false)
     private String contentType;

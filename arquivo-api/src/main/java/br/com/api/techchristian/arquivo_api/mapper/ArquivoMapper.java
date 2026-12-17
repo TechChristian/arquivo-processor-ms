@@ -12,12 +12,12 @@ import org.springframework.web.multipart.MultipartFile;
 @Component
 public class ArquivoMapper {
     // DTO -> entity
-    public static ArquivoEntity toEntity (ArquivoUploadRequest request, String caminho){
+    public static ArquivoEntity toEntity (ArquivoUploadRequest request, String chaveS3){
         MultipartFile file = request.file();
         ArquivoEntity arquivo = new ArquivoEntity();
 
         arquivo.setNomeOriginal(file.getOriginalFilename());
-        arquivo.setCaminho(caminho);
+        arquivo.setChaveS3(chaveS3);
         arquivo.setContentType(file.getContentType());
         arquivo.setTamanhoBytes(file.getSize());
         arquivo.setArquivoStatus(ArquivoStatus.PENDENTE);

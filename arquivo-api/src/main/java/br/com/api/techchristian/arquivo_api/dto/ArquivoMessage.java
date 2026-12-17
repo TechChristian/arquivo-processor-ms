@@ -4,5 +4,5 @@ import java.util.UUID;
 
 public record ArquivoMessage(
         UUID arquivoId,
-        String caminho
+        String chaveS3
 ) {}
